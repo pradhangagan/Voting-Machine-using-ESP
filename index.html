@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Electronic Voting System</title>
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <header class="dashboard-header">
+      <h1>Voting Dashboard</h1>
+      <div class="user-info">
+        <span id="user-email">Loading...</span>
+        <div class="nav-links">
+          <a href="admin.html" class="nav-link">Admin Panel</a>
+          <button id="logout-btn">Logout</button>
+        </div>
+      </div>
+    </header>
+
+    <div class="dashboard-container">
+      <div class="card">
+        <h2>Voting Results</h2>
+        <div id="voting-data">Loading voting data...</div>
+      </div>
+      <div class="card">
+        <h2>Vote Statistics</h2>
+        <div id="statistics">
+          <div class="stat-item">
+            <span class="stat-label">Total Registered Voters:</span>
+            <span id="total-registered-voters">Calculating...</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label">Total Casted Votes:</span>
+            <span id="total-votes">Calculating...</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label">Uncasted Votes:</span>
+            <span id="uncasted-votes">Calculating...</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label">Leading Candidate:</span>
+            <span id="leading-candidate">Analyzing...</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Firebase Core SDK -->
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+
+    <!-- Firebase Realtime Database SDK -->
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+
+    <!-- Firebase Auth SDK -->
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+
+    <!-- Your script -->
+    <script src="./script.js"></script>
+  </body>
+</html>
