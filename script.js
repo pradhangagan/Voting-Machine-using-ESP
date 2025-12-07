@@ -94,7 +94,8 @@ function initializeFirebaseListeners() {
 
           // Use local override first (if present), then server metadata
           const meta = candidatesCache[candidate] || {};
-          const localMeta = (localCandidates && localCandidates[candidate]) || {};
+          const localMeta =
+            (localCandidates && localCandidates[candidate]) || {};
           const displayName = localMeta.name || meta.name || candidate;
           const imgUrl = localMeta.img || meta.img || null;
 

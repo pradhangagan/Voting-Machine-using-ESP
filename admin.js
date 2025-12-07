@@ -167,38 +167,50 @@ function initializeAdminFirebaseListeners() {
       const data = snapshot.val() || {};
 
       // Populate admin inputs with current values
-          // Load any local-only overrides from localStorage
-          const localOverrides = getLocalCandidates();
+      // Load any local-only overrides from localStorage
+      const localOverrides = getLocalCandidates();
 
-          // prefer local override when it has non-empty values, otherwise fall back
-          const raw1 = localOverrides?.candidate1 || {};
-          const raw2 = localOverrides?.candidate2 || {};
-          const raw3 = localOverrides?.candidate3 || {};
+      // prefer local override when it has non-empty values, otherwise fall back
+      const raw1 = localOverrides?.candidate1 || {};
+      const raw2 = localOverrides?.candidate2 || {};
+      const raw3 = localOverrides?.candidate3 || {};
 
-          const c1 = {
-            name: raw1.name && raw1.name.length ? raw1.name : (data.candidate1?.name || "Candidate 1"),
-            img: raw1.img && raw1.img.length ? raw1.img : (data.candidate1?.img || ""),
-          };
-          const c2 = {
-            name: raw2.name && raw2.name.length ? raw2.name : (data.candidate2?.name || "Candidate 2"),
-            img: raw2.img && raw2.img.length ? raw2.img : (data.candidate2?.img || ""),
-          };
-          const c3 = {
-            name: raw3.name && raw3.name.length ? raw3.name : (data.candidate3?.name || "Candidate 3"),
-            img: raw3.img && raw3.img.length ? raw3.img : (data.candidate3?.img || ""),
-          };
+      const c1 = {
+        name:
+          raw1.name && raw1.name.length
+            ? raw1.name
+            : data.candidate1?.name || "Candidate 1",
+        img:
+          raw1.img && raw1.img.length ? raw1.img : data.candidate1?.img || "",
+      };
+      const c2 = {
+        name:
+          raw2.name && raw2.name.length
+            ? raw2.name
+            : data.candidate2?.name || "Candidate 2",
+        img:
+          raw2.img && raw2.img.length ? raw2.img : data.candidate2?.img || "",
+      };
+      const c3 = {
+        name:
+          raw3.name && raw3.name.length
+            ? raw3.name
+            : data.candidate3?.name || "Candidate 3",
+        img:
+          raw3.img && raw3.img.length ? raw3.img : data.candidate3?.img || "",
+      };
 
-          if (candidate1NameInput) candidate1NameInput.value = c1.name;
-          if (candidate1ImgInput) candidate1ImgInput.value = c1.img;
-          if (candidate2NameInput) candidate2NameInput.value = c2.name;
-          if (candidate2ImgInput) candidate2ImgInput.value = c2.img;
-          if (candidate3NameInput) candidate3NameInput.value = c3.name;
-          if (candidate3ImgInput) candidate3ImgInput.value = c3.img;
+      if (candidate1NameInput) candidate1NameInput.value = c1.name;
+      if (candidate1ImgInput) candidate1ImgInput.value = c1.img;
+      if (candidate2NameInput) candidate2NameInput.value = c2.name;
+      if (candidate2ImgInput) candidate2ImgInput.value = c2.img;
+      if (candidate3NameInput) candidate3NameInput.value = c3.name;
+      if (candidate3ImgInput) candidate3ImgInput.value = c3.img;
 
-          // Update previews (use local overrides when present)
-          updateImagePreview(candidate1Preview, c1.img || null);
-          updateImagePreview(candidate2Preview, c2.img || null);
-          updateImagePreview(candidate3Preview, c3.img || null);
+      // Update previews (use local overrides when present)
+      updateImagePreview(candidate1Preview, c1.img || null);
+      updateImagePreview(candidate2Preview, c2.img || null);
+      updateImagePreview(candidate3Preview, c3.img || null);
     },
     (error) => {
       console.error("Error reading candidates:", error);
@@ -215,12 +227,21 @@ function applyLocalCandidatesToInputs() {
   const c2 = local.candidate2 || {};
   const c3 = local.candidate3 || {};
 
-  if (candidate1NameInput) candidate1NameInput.value = c1.name || candidate1NameInput.value || "Candidate 1";
-  if (candidate1ImgInput) candidate1ImgInput.value = c1.img || candidate1ImgInput.value || "";
-  if (candidate2NameInput) candidate2NameInput.value = c2.name || candidate2NameInput.value || "Candidate 2";
-  if (candidate2ImgInput) candidate2ImgInput.value = c2.img || candidate2ImgInput.value || "";
-  if (candidate3NameInput) candidate3NameInput.value = c3.name || candidate3NameInput.value || "Candidate 3";
-  if (candidate3ImgInput) candidate3ImgInput.value = c3.img || candidate3ImgInput.value || "";
+  if (candidate1NameInput)
+    candidate1NameInput.value =
+      c1.name || candidate1NameInput.value || "Candidate 1";
+  if (candidate1ImgInput)
+    candidate1ImgInput.value = c1.img || candidate1ImgInput.value || "";
+  if (candidate2NameInput)
+    candidate2NameInput.value =
+      c2.name || candidate2NameInput.value || "Candidate 2";
+  if (candidate2ImgInput)
+    candidate2ImgInput.value = c2.img || candidate2ImgInput.value || "";
+  if (candidate3NameInput)
+    candidate3NameInput.value =
+      c3.name || candidate3NameInput.value || "Candidate 3";
+  if (candidate3ImgInput)
+    candidate3ImgInput.value = c3.img || candidate3ImgInput.value || "";
 
   // Update image previews from local values
   updateImagePreview(candidate1Preview, c1.img || null);
@@ -231,26 +252,33 @@ function applyLocalCandidatesToInputs() {
 function updateImagePreview(container, url) {
   if (!container) return;
   container.innerHTML = "";
-  if (url) {
-    const img = document.createElement("img");
-    img.src = url;
-    img.alt = "logo";
-    img.style.maxWidth = "120px";
-    img.style.maxHeight = "60px";
-    img.style.objectFit = "contain";
-    img.style.border = "1px solid #ddd";
-    img.style.borderRadius = "6px";
-    container.appendChild(img);
-  }
-}
+    try {
+      const response = await fetch("https://us-central1-voting-machine-60e46.cloudfunctions.net/resetVotes", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-admin-secret": "YOUR_STRONG_SECRET" // Replace with your actual secret
+        },
+        body: JSON.stringify({ action: "votes" })
+      });
 
-// Logout functionality
-logoutBtn.addEventListener("click", () => {
-  auth
-    .signOut()
-    .then(() => {
-      // Sign-out successful, redirect to login
-      window.location.href = "login.html";
+      if (!response.ok) {
+        const text = await response.text();
+        throw new Error(text || `HTTP ${response.status}`);
+      }
+
+      const result = await response.json();
+      if (result.ok) {
+        resetMessageElement.textContent = "✅ All votes have been successfully reset to 0!";
+        resetMessageElement.className = "message success-message";
+      } else {
+        throw new Error(result.error || "Unknown error");
+      }
+    } catch (error) {
+      // Show the raw error message so we can debug server errors (temporarily)
+      resetMessageElement.textContent = "❌ Error resetting votes: " + error.message;
+      resetMessageElement.className = "message error-message";
+    }
     })
     .catch((error) => {
       console.error("Logout error:", error);
@@ -258,41 +286,46 @@ logoutBtn.addEventListener("click", () => {
 });
 
 // Update total voters count
-updateVotersBtn.addEventListener("click", () => {
+updateVotersBtn.addEventListener("click", async () => {
   const newTotal = parseInt(totalVotersInput.value, 10);
-  if (!isNaN(newTotal) && newTotal >= 0) {
-    adminMessageElement.textContent = "Updating voter count...";
+  if (!isNaN(newTotal) && newTotal > 0) {
+    adminMessageElement.textContent =
+      "Updating total registered voters and reconciling voters...";
     adminMessageElement.className = "message";
+    try {
+      const response = await fetch(
+        "https://us-central1-voting-machine-60e46.cloudfunctions.net/resetVotes",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "x-admin-secret": "YOUR_STRONG_SECRET", // Replace with your actual secret
+          },
+          body: JSON.stringify({ action: "all", newTotal }),
+        }
+      );
 
-    // Update the total voters count directly in Firebase
-    totalVotersRef
-      .set(newTotal)
-      .then(() => {
-        adminMessageElement.textContent = `Successfully updated! Total registered voters: ${newTotal}`;
+      if (!response.ok) {
+        const text = await response.text();
+        throw new Error(text || `HTTP ${response.status}`);
+      }
+
+      const result = await response.json();
+      if (result.ok) {
+        adminMessageElement.textContent = `✅ Total registered voters updated and voters reconciled successfully! Total registered voters: ${newTotal}`;
         adminMessageElement.className = "message success-message";
-        totalVotersInput.value = ""; // Clear the input field
-        // Suggest server-side reconciliation for the `voters` node
-        const hint = document.createElement("div");
-        hint.style.marginTop = "8px";
-        hint.innerHTML = `To reconcile the \'voters\' entries to ${newTotal} and reset statuses, run on a secure machine:\n<pre>node update-total-voters.js ./serviceAccountKey.json ${newTotal}</pre>Or to reset votes and voters together (with backups):\n<pre>node reset-votes.js ./serviceAccountKey.json all ${newTotal}</pre>`;
-        adminMessageElement.appendChild(hint);
-      })
-      .catch((error) => {
-        // Likely blocked by security rules that prevent client writes to `totalVoters`.
-        adminMessageElement.textContent =
-          "❌ Error updating total voters. This action may be blocked by database security rules. See instructions below.";
-        adminMessageElement.className = "message error-message";
-        console.error("Error updating total voters (client):", error);
-
-        // Provide guidance and a local README link
-        const hint = document.createElement("div");
-        hint.style.marginTop = "8px";
-        hint.innerHTML =
-          'If this is blocked, run the <code>update-total-voters.js</code> script from a secure server or update the value via the Firebase Console. See <a href="./RESET.md" target="_blank">RESET.md</a> for steps.';
-        adminMessageElement.appendChild(hint);
-      });
+        totalVotersInput.value = "";
+      } else {
+        throw new Error(result.error || "Unknown error");
+      }
+    } catch (error) {
+      adminMessageElement.textContent =
+        "❌ Error updating total registered voters: " + error.message;
+      adminMessageElement.className = "message error-message";
+    }
   } else {
-    adminMessageElement.textContent = "Please enter a valid number.";
+    adminMessageElement.textContent =
+      "Please enter a valid number of registered voters (minimum 1).";
     adminMessageElement.className = "message error-message";
   }
 });
@@ -325,7 +358,8 @@ saveCandidatesBtn.addEventListener("click", () => {
     updateImagePreview(candidate2Preview, newCandidates.candidate2.img);
     updateImagePreview(candidate3Preview, newCandidates.candidate3.img);
 
-    candidatesMessage.textContent = "Candidates saved locally (not pushed to server).";
+    candidatesMessage.textContent =
+      "Candidates saved locally (not pushed to server).";
     candidatesMessage.className = "message success-message";
   } catch (err) {
     console.error("Error saving candidates locally:", err);
@@ -374,60 +408,46 @@ function clearLocalCandidates() {
 }
 
 // Reset all votes functionality
-resetVotesBtn.addEventListener("click", () => {
-  // Show confirmation dialog
+resetVotesBtn.addEventListener("click", async () => {
   const confirmed = confirm(
     "⚠️ WARNING: This will permanently reset all candidate votes to 0. This action cannot be undone. Are you sure you want to continue?"
   );
+  if (!confirmed) return;
 
-  if (confirmed) {
-    resetMessageElement.textContent = "Resetting all votes...";
-    resetMessageElement.className = "message";
+  resetMessageElement.textContent = "Resetting all votes...";
+  resetMessageElement.className = "message";
 
-    // Get current votes structure first
-    votesRef
-      .once("value")
-      .then((snapshot) => {
-        const currentVotes = snapshot.val();
+  try {
+    const response = await fetch(
+      "https://us-central1-voting-machine-60e46.cloudfunctions.net/resetVotes",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-admin-secret": "YOUR_STRONG_SECRET", // Replace with your actual secret
+        },
+        body: JSON.stringify({ action: "votes" }),
+      }
+    );
 
-        if (currentVotes) {
-          // Create a reset object with all candidates set to 0
-          const resetVotes = {};
-          Object.keys(currentVotes).forEach((candidate) => {
-            resetVotes[candidate] = 0;
-          });
+    if (!response.ok) {
+      // read raw text for debugging server errors
+      const text = await response.text();
+      throw new Error(text || `HTTP ${response.status}`);
+    }
 
-          // Update Firebase with reset values
-          votesRef
-            .set(resetVotes)
-            .then(() => {
-              resetMessageElement.textContent =
-                "✅ All votes have been successfully reset to 0!";
-              resetMessageElement.className = "message success-message";
-            })
-            .catch((error) => {
-              // Provide clearer guidance when client-side write is blocked by security rules
-              resetMessageElement.textContent =
-                "❌ Error resetting votes. This may be blocked by the database security rules. See instructions below.";
-              resetMessageElement.className = "message error-message";
-              console.error("Error resetting votes (client):", error);
-              // Include a short note and a link to the RESET.md instructions (local file)
-              const hint = document.createElement("div");
-              hint.style.marginTop = "8px";
-              hint.innerHTML =
-                'If the reset is blocked by rules, run the <code>reset-votes.js</code> script from a secure server or the Firebase Console. See <a href="./RESET.md" target="_blank">RESET.md</a> for steps.';
-              resetMessageElement.appendChild(hint);
-            });
-        } else {
-          resetMessageElement.textContent = "No voting data found to reset.";
-          resetMessageElement.className = "message error-message";
-        }
-      })
-      .catch((error) => {
-        resetMessageElement.textContent = "❌ Error accessing voting data.";
-        resetMessageElement.className = "message error-message";
-        console.error("Error reading votes for reset:", error);
-      });
+    const result = await response.json();
+    if (result.ok) {
+      resetMessageElement.textContent =
+        "✅ All votes have been successfully reset to 0!";
+      resetMessageElement.className = "message success-message";
+    } else {
+      throw new Error(result.error || "Unknown error");
+    }
+  } catch (error) {
+    resetMessageElement.textContent =
+      "❌ Error resetting votes: " + error.message;
+    resetMessageElement.className = "message error-message";
   }
 });
 

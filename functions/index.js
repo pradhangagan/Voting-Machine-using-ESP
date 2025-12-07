@@ -2,7 +2,23 @@ const functions = require("firebase-functions");
 const admin = require("firebase-admin");
 const cors = require("cors")({origin: true});
 
-admin.initializeApp();
+// Initialize Firebase Admin with emulator support
+// When running in emulator, use local database URL
+// When in production, use default initialization
+const isEmulator = process.env.FUNCTIONS_EMULATOR === "true";
+
+if (isEmulator) {
+  console.log("🧪 Running in Firebase Emulator mode");
+  admin.initializeApp({
+    projectId: "voting-machine-60e46",
+    databaseURL: "http://127.0.0.1:9001",
+  });
+  // Connect to the local emulator
+  admin.database().useEmulator("127.0.0.1", 9001);
+} else {
+  console.log("🚀 Running in production mode");
+  admin.initializeApp();
+}
 
 const db = admin.database();
 
@@ -17,20 +33,19 @@ exports.resetVotes = functions.https.onRequest((req, res) => {
   return cors(req, res, async () => {
     if (req.method !== "POST") return res.status(405).send("Use POST");
 
-    // validate secret stored in
-    // functions config: functions.config().admin.secret
-    const provided =
-      req.get("x-admin-secret") || (req.body && req.body._secret);
+    // validate secret stored in functions config
+    const provided = req.get("x-admin-secret") ||
+      (req.body && req.body._secret);
     const cfg = functions.config();
-    if (!cfg.admin || !cfg.admin.secret || provided !== cfg.admin.secret) {
+    if (!cfg.admin || !cfg.admin.secret ||
+        provided !== cfg.admin.secret) {
       return res.status(403).json({ok: false, error: "Forbidden"});
     }
 
     const action = (req.body.action || "votes").toLowerCase();
-    const newTotal =
-      typeof req.body.newTotal !== "undefined" ?
-        parseInt(req.body.newTotal, 10) :
-        undefined;
+    const newTotal = typeof req.body.newTotal !== "undefined" ?
+      parseInt(req.body.newTotal, 10) :
+      undefined;
 
     try {
       const timestamp = new Date().toISOString().replace(/[:.]/g, "-");
@@ -72,8 +87,9 @@ exports.resetVotes = functions.https.onRequest((req, res) => {
         let desired = desiredTotal;
         if (desired === null) {
           const totalSnap = await totalRef.once("value");
-          if (typeof totalSnap.val() === "number") desired = totalSnap.val();
-          else {
+          if (typeof totalSnap.val() === "number") {
+            desired = totalSnap.val();
+          } else {
             desired = Object.keys(
                 (await votersRef.once("value")).val() || {},
             ).length;
