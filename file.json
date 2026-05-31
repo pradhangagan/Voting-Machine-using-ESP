@@ -1,0 +1,35 @@
+{
+  "rules": {
+    "totalVoters": {
+      ".read": true,
+      ".write": true
+    },
+
+    "votes": {
+      ".read": true,
+      ".write": "auth != null",
+      "candidate1": {
+        ".write": "newData.isNumber() && newData.val() > data.val()"
+      },
+      "candidate2": {
+        ".write": "newData.isNumber() && newData.val() > data.val()"
+      },
+      "candidate3": {
+        ".write": "newData.isNumber() && newData.val() > data.val()"
+      },
+
+      "$other": { ".write": false }
+    },
+
+    "voters": {
+      ".read": true,
+      ".write": "auth != null",
+      "$voterId": {
+        ".write": "data.val() === false && newData.val() === true"
+      }
+    },
+
+    ".read": false,
+    ".write": false
+  }
+}

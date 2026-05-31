@@ -1,0 +1,5 @@
+{
+  "admin": {
+    "secret": "YOUR_STRONG_SECRET"
+  }
+}

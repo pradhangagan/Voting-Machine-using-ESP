@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Admin Panel - Electronic Voting System</title>
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <header class="dashboard-header">
+      <h1>Admin Dashboard</h1>
+      <div class="user-info">
+        <span id="user-email">Loading...</span>
+        <div class="nav-links">
+          <a href="index.html" class="nav-link">Main Dashboard</a>
+          <button id="logout-btn">Logout</button>
+        </div>
+      </div>
+    </header>
+
+    <div class="dashboard-container">
+      <div class="card">
+        <h2>Voter Registration Management</h2>
+        <div class="form-group">
+          <label for="total-voters"
+            >Set Total Number of Registered Voters</label
+          >
+          <div class="input-with-button">
+            <input
+              type="number"
+              id="total-voters"
+              placeholder="Enter total voters"
+              min="1"
+            />
+            <button id="update-voters-btn" class="primary-btn">Update</button>
+          </div>
+          <p class="form-help">
+            This will update the total number of registered voters in the
+            system.
+            <br />If you increase the number, new voter records will be created.
+            <br />If you decrease the number, only the count will be updated,
+            existing voter data is preserved.
+          </p>
+        </div>
+        <div id="admin-message" class="message"></div>
+      </div>
+
+      <div class="card">
+        <h2>Voter Statistics</h2>
+        <div id="statistics">
+          <div class="stat-item">
+            <span class="stat-label">Total Registered Voters:</span>
+            <span id="total-registered-voters">Calculating...</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label">Total Casted Votes:</span>
+            <span id="total-votes">Calculating...</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label">Uncasted Votes:</span>
+            <span id="uncasted-votes">Calculating...</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label">Leading Candidate:</span>
+            <span id="leading-candidate">Analyzing...</span>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Manage Candidates</h2>
+        <div id="candidates-management">
+          <p class="form-help">
+            Set candidate display names and logo image URLs. Use a public image
+            URL (hosted elsewhere) or upload to your hosting and paste the URL
+            here.
+          </p>
+
+          <div class="form-group">
+            <label for="candidate1-name">Candidate 1 Name</label>
+            <input type="text" id="candidate1-name" placeholder="Candidate 1" />
+            <label for="candidate1-img">Candidate 1 Image URL</label>
+            <input
+              type="text"
+              id="candidate1-img"
+              placeholder="https://.../logo1.png"
+            />
+            <div class="image-preview" id="candidate1-preview"></div>
+          </div>
+
+          <div class="form-group">
+            <label for="candidate2-name">Candidate 2 Name</label>
+            <input type="text" id="candidate2-name" placeholder="Candidate 2" />
+            <label for="candidate2-img">Candidate 2 Image URL</label>
+            <input
+              type="text"
+              id="candidate2-img"
+              placeholder="https://.../logo2.png"
+            />
+            <div class="image-preview" id="candidate2-preview"></div>
+          </div>
+
+          <div class="form-group">
+            <label for="candidate3-name">Candidate 3 Name</label>
+            <input type="text" id="candidate3-name" placeholder="Candidate 3" />
+            <label for="candidate3-img">Candidate 3 Image URL</label>
+            <input
+              type="text"
+              id="candidate3-img"
+              placeholder="https://.../logo3.png"
+            />
+            <div class="image-preview" id="candidate3-preview"></div>
+          </div>
+
+          <div class="input-with-button">
+            <button id="save-candidates-btn" class="primary-btn">
+              Save Candidates
+            </button>
+            <button id="reset-candidates-preview" class="secondary-btn">
+              Clear Previews
+            </button>
+          </div>
+          <div id="candidates-message" class="message"></div>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Voting Results</h2>
+        <div id="voting-data">Loading voting data...</div>
+        <div class="reset-section">
+          <button id="reset-votes-btn" class="danger-btn">
+            Reset All Votes
+          </button>
+          <div class="server-reset-actions">
+            <label for="reset-new-total"
+              >(Optional) set new total voters for combined reset:</label
+            >
+            <input
+              id="reset-new-total"
+              type="number"
+              min="0"
+              placeholder="e.g. 200"
+            />
+            <button id="reset-voters-server-btn" class="secondary-btn">
+              Reset Voter Statuses (Server)
+            </button>
+            <button id="reset-all-server-btn" class="secondary-btn">
+              Reset All (Server-side)
+            </button>
+          </div>
+          <p class="form-help reset-warning">
+            ⚠️ Warning: This will reset all candidate votes to 0. This action
+            cannot be undone.
+          </p>
+          <div id="reset-message" class="message"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Firebase Core SDK -->
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+    <script src="./admin.js"></script>
+  </body>
+</html>
