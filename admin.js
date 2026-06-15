@@ -31,10 +31,27 @@ const totalRegisteredVotersElement = document.getElementById(
 const uncastedVotesElement = document.getElementById("uncasted-votes");
 const totalVotersInput = document.getElementById("total-voters");
 const updateVotersBtn = document.getElementById("update-voters-btn");
+// Quick runtime checks to help diagnose unclickable buttons in the browser
+try {
+  console.log("admin.js loaded");
+  if (!updateVotersBtn) {
+    console.error("updateVotersBtn element not found (id=update-voters-btn)");
+  } else {
+    // ensure it's a non-submit button and visually clickable
+    try {
+      updateVotersBtn.type = "button";
+    } catch (e) {}
+    updateVotersBtn.style.cursor = updateVotersBtn.style.cursor || "pointer";
+    console.log("updateVotersBtn found and prepared for clicks");
+  }
+} catch (e) {
+  console.error("Error during admin.js runtime checks:", e);
+}
 const adminMessageElement = document.getElementById("admin-message");
 const votingDataElement = document.getElementById("voting-data");
 const resetVotesBtn = document.getElementById("reset-votes-btn");
 const resetMessageElement = document.getElementById("reset-message");
+const showWinnerBtn = document.getElementById("show-winner-btn");
 const resetVotersServerBtn = document.getElementById("reset-voters-server-btn");
 const resetAllServerBtn = document.getElementById("reset-all-server-btn");
 const resetNewTotalInput = document.getElementById("reset-new-total");
@@ -252,33 +269,26 @@ function applyLocalCandidatesToInputs() {
 function updateImagePreview(container, url) {
   if (!container) return;
   container.innerHTML = "";
-    try {
-      const response = await fetch("https://us-central1-voting-machine-60e46.cloudfunctions.net/resetVotes", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "x-admin-secret": "YOUR_STRONG_SECRET" // Replace with your actual secret
-        },
-        body: JSON.stringify({ action: "votes" })
-      });
+  if (!url) return;
 
-      if (!response.ok) {
-        const text = await response.text();
-        throw new Error(text || `HTTP ${response.status}`);
-      }
+  const img = document.createElement("img");
+  img.src = url;
+  img.alt = "Candidate Logo";
+  img.style.maxWidth = "200px";
+  img.style.maxHeight = "200px";
+  img.style.marginTop = "10px";
+  img.style.border = "1px solid #ddd";
+  img.style.borderRadius = "4px";
+  img.style.padding = "5px";
+  container.appendChild(img);
+}
 
-      const result = await response.json();
-      if (result.ok) {
-        resetMessageElement.textContent = "✅ All votes have been successfully reset to 0!";
-        resetMessageElement.className = "message success-message";
-      } else {
-        throw new Error(result.error || "Unknown error");
-      }
-    } catch (error) {
-      // Show the raw error message so we can debug server errors (temporarily)
-      resetMessageElement.textContent = "❌ Error resetting votes: " + error.message;
-      resetMessageElement.className = "message error-message";
-    }
+// Logout functionality
+logoutBtn.addEventListener("click", () => {
+  auth
+    .signOut()
+    .then(() => {
+      window.location.href = "login.html";
     })
     .catch((error) => {
       console.error("Logout error:", error);
@@ -286,49 +296,84 @@ function updateImagePreview(container, url) {
 });
 
 // Update total voters count
-updateVotersBtn.addEventListener("click", async () => {
-  const newTotal = parseInt(totalVotersInput.value, 10);
-  if (!isNaN(newTotal) && newTotal > 0) {
-    adminMessageElement.textContent =
-      "Updating total registered voters and reconciling voters...";
-    adminMessageElement.className = "message";
-    try {
-      const response = await fetch(
-        "https://us-central1-voting-machine-60e46.cloudfunctions.net/resetVotes",
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "x-admin-secret": "YOUR_STRONG_SECRET", // Replace with your actual secret
-          },
-          body: JSON.stringify({ action: "all", newTotal }),
-        }
-      );
+if (updateVotersBtn) {
+  console.log("Attaching click handler to updateVotersBtn");
+  updateVotersBtn.addEventListener("click", async () => {
+    console.log("Update button clicked!");
+    const newTotal = parseInt(totalVotersInput.value, 10);
+    console.log("New total value:", newTotal);
 
-      if (!response.ok) {
-        const text = await response.text();
-        throw new Error(text || `HTTP ${response.status}`);
+    if (!isNaN(newTotal) && newTotal > 0) {
+      const confirmed = confirm(
+        `This will set exactly ${newTotal} voter(s) in the system. Any voters beyond this number will be removed. Continue?`
+      );
+      if (!confirmed) {
+        console.log("User cancelled operation");
+        return;
       }
 
-      const result = await response.json();
-      if (result.ok) {
-        adminMessageElement.textContent = `✅ Total registered voters updated and voters reconciled successfully! Total registered voters: ${newTotal}`;
+      adminMessageElement.textContent =
+        "Updating total registered voters and reconciling voters...";
+      adminMessageElement.className = "message";
+
+      try {
+        console.log("Starting Firebase write operations...");
+
+        // First, update the totalVoters count
+        console.log("Setting totalVoters to:", newTotal);
+        await totalVotersRef.set(newTotal);
+        console.log("✓ totalVoters updated");
+
+        // Then, completely rebuild the voters node to have exactly newTotal voters
+        const votersRef = database.ref("voters");
+
+        // Create a new voters object with exactly newTotal entries (1 to newTotal)
+        const newVoters = {};
+        for (let i = 1; i <= newTotal; i++) {
+          newVoters[String(i)] = false; // false = not voted yet
+        }
+
+        console.log(
+          "Setting voters node with",
+          Object.keys(newVoters).length,
+          "entries"
+        );
+        // Replace the entire voters node with the new structure
+        await votersRef.set(newVoters);
+        console.log("✓ voters node updated");
+
+        adminMessageElement.textContent = `✅ Total registered voters updated successfully! Now have exactly ${newTotal} voter(s) (IDs: 1-${newTotal})`;
         adminMessageElement.className = "message success-message";
         totalVotersInput.value = "";
-      } else {
-        throw new Error(result.error || "Unknown error");
+        console.log("✓ Operation completed successfully");
+      } catch (error) {
+        console.error("❌ Firebase Error Details:", error);
+        console.error("Error code:", error.code);
+        console.error("Error message:", error.message);
+
+        let errorMsg = error.message;
+        if (error.code === "PERMISSION_DENIED") {
+          errorMsg =
+            "Permission denied. Check Firebase Database Rules. You may need to use the Reset All (Server-side) button instead.";
+        }
+
+        adminMessageElement.textContent =
+          "❌ Error updating total registered voters: " + errorMsg;
+        adminMessageElement.className = "message error-message";
       }
-    } catch (error) {
+    } else {
+      console.log("Invalid input value");
       adminMessageElement.textContent =
-        "❌ Error updating total registered voters: " + error.message;
+        "Please enter a valid number of registered voters (minimum 1).";
       adminMessageElement.className = "message error-message";
     }
-  } else {
-    adminMessageElement.textContent =
-      "Please enter a valid number of registered voters (minimum 1).";
-    adminMessageElement.className = "message error-message";
-  }
-});
+  });
+  console.log("✓ Click handler attached successfully");
+} else {
+  console.error(
+    "❌ updateVotersBtn element not found! Cannot attach event listener."
+  );
+}
 
 // Save candidates metadata (names and image URLs)
 saveCandidatesBtn.addEventListener("click", () => {
@@ -407,14 +452,14 @@ function clearLocalCandidates() {
   }
 }
 
-// Reset all votes functionality
+// Reset all votes AND voter statuses functionality
 resetVotesBtn.addEventListener("click", async () => {
   const confirmed = confirm(
-    "⚠️ WARNING: This will permanently reset all candidate votes to 0. This action cannot be undone. Are you sure you want to continue?"
+    "⚠️ WARNING: This will permanently reset all candidate votes to 0 AND all voter statuses to 'not voted'. This action cannot be undone. Are you sure you want to continue?"
   );
   if (!confirmed) return;
 
-  resetMessageElement.textContent = "Resetting all votes...";
+  resetMessageElement.textContent = "Resetting all votes and voter statuses...";
   resetMessageElement.className = "message";
 
   try {
@@ -439,35 +484,26 @@ resetVotesBtn.addEventListener("click", async () => {
     const result = await response.json();
     if (result.ok) {
       resetMessageElement.textContent =
-        "✅ All votes have been successfully reset to 0!";
+        "✅ All votes and voter statuses have been successfully reset!";
       resetMessageElement.className = "message success-message";
     } else {
       throw new Error(result.error || "Unknown error");
     }
   } catch (error) {
-    resetMessageElement.textContent =
-      "❌ Error resetting votes: " + error.message;
+    resetMessageElement.textContent = "❌ Error resetting: " + error.message;
     resetMessageElement.className = "message error-message";
   }
 });
 
-// Show server-side command to reset voters (cannot be done client-side due to rules)
-if (resetVotersServerBtn) {
-  resetVotersServerBtn.addEventListener("click", () => {
-    const cmd = `node reset-votes.js ./serviceAccountKey.json voters`;
-    resetMessageElement.innerHTML = `Run this command on a secure server or local machine with your service account:\n<pre>${cmd}</pre>`;
-    resetMessageElement.className = "message";
+// Show Winner page
+if (showWinnerBtn) {
+  showWinnerBtn.addEventListener("click", () => {
+    // Open the winner page in a new tab/window
+    window.open("ayyushdai.html", "_blank");
   });
+} else {
+  console.warn("showWinnerBtn not found (id=show-winner-btn)");
 }
 
-// Show server-side command to reset all (votes + voters) and optionally set total
-if (resetAllServerBtn) {
-  resetAllServerBtn.addEventListener("click", () => {
-    const newTotal = resetNewTotalInput?.value?.trim();
-    const cmd = newTotal
-      ? `node reset-votes.js ./serviceAccountKey.json all ${newTotal}`
-      : `node reset-votes.js ./serviceAccountKey.json all`;
-    resetMessageElement.innerHTML = `Run this command on a secure server or local machine with your service account (creates backups):\n<pre>${cmd}</pre>`;
-    resetMessageElement.className = "message";
-  });
-}
+// Note: Reset Voter Statuses and Reset All Server-side buttons removed
+// The main "Reset All Votes & Voters" button now handles both operations

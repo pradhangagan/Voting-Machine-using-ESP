@@ -126,29 +126,17 @@
         <h2>Voting Results</h2>
         <div id="voting-data">Loading voting data...</div>
         <div class="reset-section">
-          <button id="reset-votes-btn" class="danger-btn">
-            Reset All Votes
-          </button>
-          <div class="server-reset-actions">
-            <label for="reset-new-total"
-              >(Optional) set new total voters for combined reset:</label
-            >
-            <input
-              id="reset-new-total"
-              type="number"
-              min="0"
-              placeholder="e.g. 200"
-            />
-            <button id="reset-voters-server-btn" class="secondary-btn">
-              Reset Voter Statuses (Server)
+          <div style="display:flex;gap:12px;align-items:center">
+            <button id="reset-votes-btn" class="danger-btn">
+              Reset All Votes & Voters
             </button>
-            <button id="reset-all-server-btn" class="secondary-btn">
-              Reset All (Server-side)
+            <button id="show-winner-btn" class="primary-btn">
+              Show Winner
             </button>
           </div>
           <p class="form-help reset-warning">
-            ⚠️ Warning: This will reset all candidate votes to 0. This action
-            cannot be undone.
+            ⚠️ Warning: This will reset all candidate votes to 0 AND all voter
+            statuses to 'not voted'. This action cannot be undone.
           </p>
           <div id="reset-message" class="message"></div>
         </div>
